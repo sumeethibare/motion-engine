@@ -1,0 +1,40 @@
+name: Feature request
+description: Propose a focused enhancement that fits motion-engine's scope.
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `motion-engine` intentionally stays small, zero-dependency, and focused on predictable DOM animations.
+        Please keep proposals concise and explain why the feature belongs in core rather than userland.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What problem or use case is currently difficult or impossible?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the API or behavior you have in mind.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or userland solutions you tried.
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope check
+      options:
+        - label: Does not require adding runtime dependencies
+        - label: Preserves SSR safety (no top-level `window`/`document` access)

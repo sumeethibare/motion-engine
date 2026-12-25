@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a bug or unexpected behavior in motion-engine.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue with `motion-engine`!
+        For security vulnerabilities, do **not** open a public issue — please use our [Security Policy](https://github.com/sumeethibare/motion-engine/security/policy).
+
+  - type: input
+    id: version
+    attributes:
+      label: motion-engine version
+      placeholder: "e.g. 0.1.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Runtime environment
+      description: Browser(s), Node.js version, framework (Vanilla, React 18/19, Next.js, etc.), and bundler if relevant.
+      placeholder: |
+        - Node.js:
+        - Browser / OS:
+        - Framework:
+        - Bundler:
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear summary of what happened versus what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Paste a minimal snippet or link to a reproduction repository.
+      render: ts
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Console errors, stack traces, or related reduced-motion/SSR details.
