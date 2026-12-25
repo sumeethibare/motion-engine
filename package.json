@@ -1,6 +1,6 @@
 {
   "name": "motion-engine",
-  "version": "0.1.0-beta.0",
+  "version": "0.1.0-beta.1",
   "description": "Animate DOM elements with a tiny, predictable API.",
   "type": "module",
   "sideEffects": false,
