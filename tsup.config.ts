@@ -1,21 +1,21 @@
+import { copyFileSync, mkdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "tsup";
+import { readRuntimeMotionCss } from "./src/styles/runtime-css.mjs";
 
-const shareCorePlugin = {
-  name: "share-core-index",
-  setup(build: {
-    initialOptions: { format?: string };
-    onResolve: (
-      options: { filter: RegExp },
-      callback: () => { path: string; external: boolean },
-    ) => void;
-  }) {
-    const target =
-      build.initialOptions.format === "cjs" ? "../index.cjs" : "../index.js";
-    build.onResolve({ filter: /^\.\.\/core\/animate$/ }, () => ({
-      path: target,
-      external: true,
-    }));
-  },
+const EXTERNALS = [
+  "react",
+  "react-dom",
+  "react/jsx-runtime",
+  "framer-motion",
+  "next",
+  "next/image",
+  "next/link",
+  "next/navigation",
+];
+
+const RUNTIME_CSS_DEFINE = {
+  MOTION_ENGINE_RUNTIME_CSS: JSON.stringify(readRuntimeMotionCss()),
 };
 
 export default defineConfig([
@@ -27,14 +27,27 @@ export default defineConfig([
     dts: true,
     clean: true,
     sourcemap: true,
-    treeshake: true,
+    treeshake: false,
     minify: false,
     splitting: false,
+    external: EXTERNALS,
+    define: RUNTIME_CSS_DEFINE,
     target: "es2020",
+    banner: {
+      js: '"use client";',
+    },
+    async onSuccess() {
+      const distDir = resolve("dist");
+      mkdirSync(distDir, { recursive: true });
+      copyFileSync(
+        resolve("src/styles/motionengine.css"),
+        resolve(distDir, "motionengine.css"),
+      );
+    },
   },
   {
     entry: {
-      "react/use-motion": "src/react/use-motion.ts",
+      "core/index": "src/core/index.ts",
     },
     format: ["esm", "cjs"],
     dts: true,
@@ -43,11 +56,45 @@ export default defineConfig([
     treeshake: false,
     minify: false,
     splitting: false,
-    external: ["react"],
-    esbuildPlugins: [shareCorePlugin],
+    external: EXTERNALS,
     target: "es2020",
     banner: {
       js: '"use client";',
+    },
+  },
+  {
+    entry: {
+      "next/index": "src/next/index.ts",
+    },
+    format: ["esm", "cjs"],
+    dts: true,
+    clean: false,
+    sourcemap: true,
+    treeshake: false,
+    minify: false,
+    splitting: false,
+    external: EXTERNALS,
+    define: RUNTIME_CSS_DEFINE,
+    target: "es2020",
+    banner: {
+      js: '"use client";',
+    },
+  },
+  {
+    entry: {
+      cli: "src/cli/init.ts",
+    },
+    format: ["esm"],
+    dts: false,
+    clean: false,
+    sourcemap: false,
+    treeshake: false,
+    minify: false,
+    splitting: false,
+    platform: "node",
+    target: "node18",
+    banner: {
+      js: "#!/usr/bin/env node",
     },
   },
 ]);

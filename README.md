@@ -4,226 +4,139 @@
 [![CI](https://github.com/sumeethibare/motion-engine/actions/workflows/ci.yml/badge.svg)](https://github.com/sumeethibare/motion-engine/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/sumeethibare/motion-engine/blob/main/LICENSE)
 
-Animate DOM elements with a tiny, predictable API. Zero runtime dependencies, one shared `requestAnimationFrame` loop, strict TypeScript types, and an optional SSR-safe React hook.
+A Framer Motion UI package and animation library for React and Next.js App Router, styled with Tailwind CSS v4.
+
+Includes compositor-friendly motion primitives, a custom magnetic cursor with GPU radial fill waves, an ambient parallax backdrop, a morphing navigation drawer, full-screen page transition curtains, an interactive canvas paint-reveal component, haptics, a shared scroll bus, pooled `IntersectionObserver` hooks, an interactive setup CLI, and an AI implementation guide (`implant.md`).
 
 ---
 
-## Why This Package Exists
-
-Most animation libraries pull in physics engines, plugin ecosystems, or full CSS parsers when all you need is smooth, reliable DOM motion.
-
-`motion-engine` is intentionally small and honest about its scope:
-
-- **Zero runtime dependencies** — small footprint and clean supply chain.
-- **Single shared RAF loop** — concurrent animations share one `requestAnimationFrame` scheduler that stops completely when idle.
-- **Predictable style ownership** — unrelated inline styles (like `color` or `background`) are preserved, transform components compose cleanly, and newer animations override conflicting properties instead of fighting over them.
-- **SSR-safe and defensive** — no `window`/`document` access on import, invalid selectors return a resolved no-op handle, and detached nodes clean up without throwing.
-- **Accessible by default** — respects `prefers-reduced-motion: reduce` out of the box.
-
-## Installation
+## Quick Start
 
 ```bash
 npm install motion-engine
+npx motion-engine init
 ```
 
-- **Runtime / SSR:** Node.js `>=18.0.0`.
-- **Optional peer dependency:** React `>=18.0.0` (required only when importing `motion-engine/react`).
-- **Development tooling (contributing / running repo scripts):** Node.js `22`, `24`, or `26` (for `tsup@9` and `vitest@5`).
+Installing `motion-engine` automatically installs:
 
-## Quick Start
+- `framer-motion` (`^12.0.0`)
+- `tailwindcss` (`^4.0.0`)
 
-```ts
-import { animate } from "motion-engine";
+Running `npx motion-engine init` then walks you through an interactive setup wizard:
 
-const handle = animate(".card", {
-  opacity: [0, 1],
-  translateY: [16, 0],
-  duration: 300,
-  easing: "ease-out",
-});
+1. Is your project using Next.js App Router? (yes/no)
+2. Configure Tailwind CSS v4? (installs only `@tailwindcss/postcss` or `@tailwindcss/vite` as needed)
+3. Update your global CSS file with `@import "tailwindcss";` and `@import "motion-engine/motionengine.css";`
+4. Pick a built-in palette preset (`sage`, `ocean`, `amber`, `mono`)
+5. Copy `implant.md` (AI UI overhaul guide) into your project root
+6. Add a short `motion-engine` instruction block to `AGENTS.md`, `CLAUDE.md`, or `.cursor/rules/motion-engine.mdc`
 
-await handle.finished;
+*(Use `npx motion-engine init --yes --theme ocean --ai cursor` for non-interactive setups, and run `npx motion-engine doctor` anytime to verify your project setup.)*
+
+### Peer Dependencies
+
+- `react` `>=18.0.0`
+- `react-dom` `>=18.0.0`
+- `next` `>=14.0.0` *(optional — only needed when importing from `motion-engine/next`)*
+
+## Manual Setup (Next.js App Router + Tailwind v4)
+
+1. Import Tailwind v4 and the single unified stylesheet `motionengine.css` in your `app/globals.css`:
+
+```css
+@import "tailwindcss";
+@import "motion-engine/motionengine.css";
 ```
 
-Single target values animate from the element's current inline/computed value (or the property's identity value when unavailable):
+`motionengine.css` includes built-in Tailwind v4 `@source` rules so all utility classes inside `node_modules/motion-engine/dist` are automatically discovered.
 
-```ts
-animate(element, {
-  translateX: 120,
-  scale: 1.05,
-  duration: 250,
-});
-```
-
-## API Reference
-
-### Entry Points
-
-- `motion-engine` — core animation API, scheduling, easing, controls, and reduced-motion utilities.
-- `motion-engine/react` — optional `useMotion` hook for React `>=18.0.0`.
-
-### Core Functions
-
-| Export | Signature | Description |
-| --- | --- | --- |
-| `animate` | `animate(target: MotionTarget, options: AnimateInput): AnimationHandle` | Animates one or more DOM elements (selector string, `Element`, `NodeList`, array, or `null`/`undefined`). |
-| `sequence` | `sequence(steps: SequenceStep[]): AnimationHandle` | Runs animation step configs or factory thunks (`() => AnimationHandle`) sequentially. |
-| `parallel` | `parallel(steps: SequenceStep[]): AnimationHandle` | Runs animation step configs or factory thunks concurrently and resolves when all settle. |
-| `cubicBezier` | `cubicBezier(x1, y1, x2, y2): EasingFunction` | Builds a CSS-compatible cubic-bezier easing function (Newton-Raphson with bisection fallback). |
-| `resolveEasing` | `resolveEasing(easing?: EasingOption): EasingFunction` | Resolves a preset name, tuple, or custom function into an easing function (defaults to `"ease-out"`). |
-| `EASING_PRESETS` | `Readonly<Record<EasingPreset, EasingFunction>>` | Built-in presets: `"linear"`, `"ease-in"`, `"ease-out"`, `"ease-in-out"`. |
-| `interpolateNumber` | `interpolateNumber(from, to, progress): number` | Linearly interpolates between two finite numbers. |
-| `scheduler` / `MotionScheduler` | Shared instance / class (`add`, `remove`, `clear`, `isRunning`, `activeCount`) | Single shared `requestAnimationFrame` loop that stops automatically when idle. |
-| `setReducedMotionPolicy` | `setReducedMotionPolicy(policy: ReducedMotionPolicy): void` | Sets the global reduced-motion policy (`"respect"`, `"ignore"`, or `"instant"`). |
-| `getReducedMotionPolicy` | `getReducedMotionPolicy(): ReducedMotionPolicy` | Returns the current global reduced-motion policy (defaults to `"respect"`). |
-| `prefersReducedMotion` | `prefersReducedMotion(): boolean` | SSR-safe check for `(prefers-reduced-motion: reduce)`. |
-| `useMotion` (`motion-engine/react`) | `useMotion<T extends HTMLElement = HTMLDivElement>(options: UseMotionOptions)` | Returns `{ ref, play, cancel, pause, resume }` without causing per-frame React re-renders. |
-
-### Supported Properties
-
-| Category | Properties | Default Unit | Identity |
-| --- | --- | --- | --- |
-| Style | `opacity` | unitless | `1` |
-| Transform | `translateX`, `translateY`, `translateZ` | `px` | `0` |
-| Transform | `scale`, `scaleX`, `scaleY` | unitless | `1` |
-| Transform | `rotate` | `deg` | `0` |
-| Dimensions | `width`, `height` | `px` | `0` |
-
-Values accept either a **`[from, to]` tuple** (e.g. `translateX: [0, "50%"]`, `rotate: [-10, 0]`) or a **single target value** (e.g. `opacity: 0`).
-
-### `AnimateOptions`
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `duration` | `number` | `300` | Duration in ms (`0` jumps immediately if `delay` is `0`). |
-| `delay` | `number` | `0` | Delay before starting in ms. |
-| `easing` | `EasingOption` | `"ease-out"` | Preset name, `[x1, y1, x2, y2]` tuple, or `(t: number) => number`. |
-| `reducedMotion` | `"respect" \| "ignore" \| "instant"` | global policy | Per-animation override for reduced-motion behavior. |
-| `restoreStyles` | `boolean` | `false` | `false` keeps final keyframe styles; `true` restores original inline styles on finish or cancel. |
-| `onStart` | `() => void` | — | Fires once when frames begin applying (after any delay). |
-| `onUpdate` | `(progress, values) => void` | — | Fires each frame with eased progress and numeric values. |
-| `onComplete` | `() => void` | — | Fires on normal completion or `finish()`. |
-| `onCancel` | `() => void` | — | Fires when cancelled via `cancel()`. |
-
-### `AnimationHandle`
-
-```ts
-interface AnimationHandle {
-  readonly playState: "idle" | "running" | "paused" | "finished" | "cancelled";
-  readonly finished: Promise<void>;
-  cancel(): void;
-  pause(): void;
-  resume(): void;
-  finish(): void;
-}
-```
-
-`finished` always resolves cleanly on completion, `finish()`, and `cancel()` (never rejects). Inspect `handle.playState` to distinguish `"finished"` from `"cancelled"`.
-
-### Types Exported from `motion-engine`
-
-`AnimateInput`, `AnimateOptions`, `AnimationHandle`, `AnimationPlayState`, `AnimationStepConfig`, `CubicBezierTuple`, `DimensionProperty`, `EasingFunction`, `EasingOption`, `EasingPreset`, `KeyframePair`, `KeyframeValue`, `MotionKeyframes`, `MotionProperty`, `MotionTarget`, `NumericValue`, `ReducedMotionPolicy`, `SequenceStep`, `TransformProperty`.
-
-## Practical Examples
-
-### Sequencing & Parallel Groups
-
-```ts
-import { sequence, parallel } from "motion-engine";
-
-const flow = sequence([
-  { target: ".header", opacity: [0, 1], translateY: [-12, 0], duration: 250 },
-  { target: ".body", opacity: [0, 1], delay: 50, duration: 300 },
-]);
-
-// Cancelling stops the active step and skips remaining steps.
-flow.cancel();
-
-const group = parallel([
-  { target: ".panel-left", translateX: [-20, 0], duration: 300 },
-  { target: ".panel-right", translateX: [20, 0], duration: 300 },
-]);
-
-await group.finished;
-```
-
-### Custom Cubic-Bezier & Restoring Styles
-
-```ts
-import { animate, cubicBezier } from "motion-engine";
-
-const snappy = cubicBezier(0.2, 0.8, 0.2, 1);
-
-const handle = animate(".toast", {
-  opacity: [0, 1],
-  translateY: [12, 0],
-  duration: 280,
-  easing: snappy,
-  restoreStyles: true,
-  onComplete: () => console.log("done"),
-});
-
-handle.pause();
-handle.resume();
-```
-
-### React (`motion-engine/react`)
+2. Wrap your root layout with `MotionProvider` and `NavDrawer` from `motion-engine/next`:
 
 ```tsx
-import { useMotion } from "motion-engine/react";
+import { Suspense } from "react";
+import { MotionProvider, NavDrawer } from "motion-engine/next";
+import "./globals.css";
 
-export function FadeCard() {
-  const { ref, play, cancel, pause, resume } = useMotion<HTMLDivElement>({
-    opacity: [0, 1],
-    translateY: [16, 0],
-    duration: 300,
-    autoPlay: true, // runs in useEffect only in the browser
-  });
+const links = [
+  { href: "/", label: "Home" },
+  { href: "/work", label: "Work" },
+  { href: "/articles", label: "Articles" },
+] as const;
 
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div ref={ref} onClick={() => play()}>
-      <button type="button" onClick={pause}>Pause</button>
-      <button type="button" onClick={resume}>Resume</button>
-      <button type="button" onClick={cancel}>Cancel</button>
-    </div>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <MotionProvider monogram="ME">
+          <Suspense fallback={<div className="fixed top-6 right-8 z-[200] size-[88px]" aria-hidden="true" />}>
+            <NavDrawer links={links} email="hello@example.com" />
+          </Suspense>
+          <main>{children}</main>
+        </MotionProvider>
+      </body>
+    </html>
   );
 }
 ```
 
-### Global Reduced Motion Policy
+See [`examples/next-app/`](./examples/next-app) for a complete minimal example.
 
-```ts
-import { setReducedMotionPolicy, prefersReducedMotion } from "motion-engine";
+## AI Chatbot Implementation Guide (`implant.md`)
 
-setReducedMotionPolicy("respect"); // "respect" | "ignore" | "instant"
-console.log("Reduced motion active:", prefersReducedMotion());
-```
+`motion-engine` ships [`implant.md`](./implant.md) inside the npm package (`node_modules/motion-engine/implant.md`). Copy-paste this prompt into your AI assistant to overhaul any project's UI:
 
-## Framework Compatibility
+> *"Read `node_modules/motion-engine/implant.md` (or `implant.md` if copied to the repo root) and overhaul this project's UI using `motion-engine`, `motion-engine/next` (if Next.js), and `motion-engine/motionengine.css`."*
 
-| Environment | Supported | Notes |
-| --- | --- | --- |
-| Vanilla JS / TypeScript | Yes | Full ESM & CJS dual package exports with `.d.ts` / `.d.cts`. |
-| React (`>=18.0.0`) | Yes | Use `motion-engine/react` (`useMotion`). Zero per-frame re-renders; cleans up on unmount. |
-| SSR (Next.js, Remix, Astro, Nuxt, Node `>=18`) | Yes | No `window`, `document`, or `requestAnimationFrame` access at module import time. |
-| Vue / Svelte / Solid / Web Components | Yes | Use `animate()` directly inside lifecycle hooks/effects and cancel on cleanup. |
-| Modern Browsers | Yes | Relies on standard DOM inline styles, `requestAnimationFrame`, and `matchMedia` (guarded). |
+## Entry Points
 
-## Limitations
+| Import | Description |
+| --- | --- |
+| `motion-engine` | Framework-agnostic UI components (`Reveal`, `ScrollProgress`, `SpotCard`, `Magnetic`, `CountUp`, `CopyButton`, `ThemeToggle`, `SplitText`, `CustomCursor`, `Backdrop`, `Skills`, `SkillStack`, `SkillGrid`, `MotionStyles`, `MOTION_CSS`) + all `motion-engine/core` exports. Zero `next/*` imports. |
+| `motion-engine/next` | Next.js App Router components: `MotionProvider`, `NavDrawer`, `PageTransitions`, `PaintReveal`. |
+| `motion-engine/core` | Pure core presets, springs, haptics, hydration gate, scroll bus, `IntersectionObserver` pool, React hooks, and helpers. Zero `next/*` imports. |
+| `motion-engine/motionengine.css` | Single unified stylesheet containing Tailwind v4 `@source`, `@custom-variant dark`, `@theme inline` tokens, light/dark variables, base layer rules, and runtime component CSS. |
+| `motion-engine/implant.md` | Detailed AI chatbot implementation & UI overhaul guide. |
 
-`motion-engine` intentionally keeps a narrow, predictable scope:
+## Components
 
-- **No universal CSS interpolation:** colors, gradients, box shadows, borders, filters, clip-paths, and CSS custom properties are not supported.
-- **No physics engines:** spring, decay, and inertia solvers are out of scope.
-- **No SVG path morphing or layout FLIP animations.**
-- **No Web Animations API (WAAPI) backend:** drives inline styles through a single shared `requestAnimationFrame` scheduler.
-- **Detached or invalid targets:** invalid CSS selectors and missing/detached nodes degrade cleanly to no-op/cleanup paths rather than throwing.
+### `motion-engine` (React & Next.js)
+- `ReactMotionProvider` — one-line setup for Vite/Remix/Astro/SPAs (supports `injectStyles={false}` and `palette`)
+- `MotionStyles` / `MOTION_CSS` — injects runtime `@layer components` CSS extracted from `motionengine.css`
+- `Reveal` — scroll-triggered reveal using Framer Motion `whileInView`
+- `Stagger` / `StaggerItem` — reusable scroll-triggered stagger orchestrator
+- `Parallax` / `ParallaxImage` — scroll-linked vertical depth wrappers
+- `Marquee` — seamless infinite horizontal ticker with hover pause
+- `TextScramble` / `KineticHeading` — character-scramble reveal and scroll-scrubbed word illumination heading
+- `ScrollProgress` — top-pinned spring-smoothed scroll progress bar
+- `SpotCard` — card container with cursor-following radial spotlight (`.spot`)
+- `TiltCard` — 3D perspective spring tilt card with optional `.spot` specular highlight
+- `Magnetic` — spring-driven magnetic wrapper for interactive controls
+- `CountUp` — animated counter with zero per-frame React re-renders
+- `CopyButton` — clipboard copy button with spring tap feedback and haptics
+- `ThemeToggle` — sun/moon toggle with circular View Transitions reveal (`data-theme="dark"` / `"light"`)
+- `SplitText` — masked character/word rise (`trigger="load"` CSS-only or `trigger="view"` Framer Motion)
+- `PillNav` / `Dock` — floating glass pill navigation with shared `layoutId` spring highlight
+- `Modal` / `Sheet` — accessible dialog and slide-over sheets with focus trap, Escape close, and body scroll lock
+- `CustomCursor` — desktop fine-pointer floating ring with WAAPI GPU radial fill waves and magnetic pull
+- `Backdrop` — ambient dot grid, gradient glows, grain, cursor glow, and drifting parallax SVG contours
+- `Skills` / `SkillStack` / `SkillGrid` — responsive swipeable card stack (mobile) and staggered spotlight grid (desktop) with customizable empty-state copy
 
-## Contributing
+### `motion-engine/next` (Next.js App Router)
+- `MotionProvider` — one-line setup (`MotionConfig` + optional `MotionStyles` + `Backdrop` + `ScrollProgress` + `CustomCursor` + `PageTransitions`; supports `injectStyles={false}` and `palette`)
+- `NavDrawer` — morphing circle-to-rectangle drawer with `clip-path` animation, scroll progress ring, focus trap, and `ThemeToggle`
+- `PageTransitions` — full-viewport `AnimatePresence` wipe curtain for Next.js App Router navigation
+- `PaintReveal` — canvas + Framer Motion brush reveal between two images with click splash, mobile double-tap paint mode, keyboard burst, and reduced-motion crossfade
 
-Contributions are welcome! Please read [CONTRIBUTING.md](./CONTRIBUTING.md), follow the [Code of Conduct](./CODE_OF_CONDUCT.md), and report security issues privately per [SECURITY.md](./SECURITY.md).
+## Core Utilities & Hooks (`motion-engine/core`)
 
-Development workflow (Node.js `22`, `24`, or `26`):
+- **Presets:** `EASE_FLUID`, `EASE_EXIT`, `EASE_WIPE`, `SPRING_SNAPPY`, `SPRING_DRAWER`, `SPRING_CARD`, `SPRING_MAGNET`, `SPRING_CURSOR`, `SPRING_SCROLL`, `SPRING_GLOW`, `MOTION`
+- **Haptics:** `HAPTICS`, `haptic(pattern)` (respects `prefers-reduced-motion`)
+- **Hydration gate:** `isMotionHydrated`, `markMotionHydrated`, `subscribeMotionHydrated`
+- **Scroll & visibility:** `subscribeScroll`, `getLayoutGen`, `watchInView`
+- **Hooks:** `useReducedMotion`, `useInView`, `useScrollProgress`, `useBodyScrollLock`, `useMediaQuery`, `useTheme`
+- **Helpers & defaults:** `spotlight`, `pad`, `DEFAULT_SKILLS`, `DEFAULT_ROUTE_LABELS`
+
+## Development
 
 ```bash
 npm ci
@@ -232,12 +145,8 @@ npm run build
 npm test
 ```
 
-See [CHANGELOG.md](./CHANGELOG.md) for release history and [RELEASE_CHECKLIST.md](./RELEASE_CHECKLIST.md) for maintainer release steps.
+See [CHANGELOG.md](./CHANGELOG.md) for release notes and breaking changes from `0.1.0`.
 
 ## License
 
 [MIT](./LICENSE) © 2026 isuh & co
-
----
-
-Built by isuh & co — Small packages. Useful solutions.

@@ -1,9 +1,14 @@
 {
   "name": "motion-engine",
-  "version": "0.1.0-beta.1",
-  "description": "Animate DOM elements with a tiny, predictable API.",
+  "version": "1.1.0",
+  "description": "UI package and Framer Motion animation library for React and Next.js App Router with Tailwind CSS v4.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
+  "bin": {
+    "motion-engine": "./dist/cli.js"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -18,19 +23,32 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./react": {
+    "./core": {
       "import": {
-        "types": "./dist/react/use-motion.d.ts",
-        "default": "./dist/react/use-motion.js"
+        "types": "./dist/core/index.d.ts",
+        "default": "./dist/core/index.js"
       },
       "require": {
-        "types": "./dist/react/use-motion.d.cts",
-        "default": "./dist/react/use-motion.cjs"
+        "types": "./dist/core/index.d.cts",
+        "default": "./dist/core/index.cjs"
       }
-    }
+    },
+    "./next": {
+      "import": {
+        "types": "./dist/next/index.d.ts",
+        "default": "./dist/next/index.js"
+      },
+      "require": {
+        "types": "./dist/next/index.d.cts",
+        "default": "./dist/next/index.cjs"
+      }
+    },
+    "./motionengine.css": "./dist/motionengine.css",
+    "./implant.md": "./implant.md"
   },
   "files": [
     "dist",
+    "implant.md",
     "README.md",
     "LICENSE"
   ],
@@ -44,14 +62,17 @@
   "keywords": [
     "animation",
     "motion",
-    "dom",
-    "transform",
-    "easing",
-    "cubic-bezier",
+    "framer-motion",
+    "ui",
+    "components",
+    "react",
+    "nextjs",
+    "tailwindcss",
+    "cursor",
+    "page-transitions",
     "reduced-motion",
     "typescript",
-    "react",
-    "zero-dependencies",
+    "cli",
     "isuh"
   ],
   "author": "isuh & co",
@@ -67,11 +88,17 @@
   "engines": {
     "node": ">=18.0.0"
   },
+  "dependencies": {
+    "framer-motion": "^12.0.0",
+    "tailwindcss": "^4.0.0"
+  },
   "peerDependencies": {
-    "react": ">=18.0.0"
+    "next": ">=14.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
   },
   "peerDependenciesMeta": {
-    "react": {
+    "next": {
       "optional": true
     }
   },
@@ -80,6 +107,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
+    "next": "^16.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsup": "^9.0.0",
